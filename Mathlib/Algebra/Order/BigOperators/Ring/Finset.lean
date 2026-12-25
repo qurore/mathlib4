@@ -182,6 +182,46 @@ theorem sq_sum_div_le_sum_sq_div [Semifield R] [LinearOrder R] [IsStrictOrderedR
   rw [div_mul_cancel₀]
   exact (hg i hi).ne'
 
+/-- **Weierstrass product inequality** (additive version): if `0 ≤ f i` for all `i ∈ s`,
+then `1 + ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 + f i)`. -/
+theorem one_add_sum_le_prod_one_add [CommSemiring R] [PartialOrder R] [IsOrderedRing R]
+    {s : Finset ι} {f : ι → R} (hf : ∀ i ∈ s, 0 ≤ f i) :
+    1 + ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 + f i) := by
+  induction s using Finset.cons_induction with
+  | empty => simp
+  | cons a s ha ih =>
+    rw [sum_cons, prod_cons]
+    have ha₀ : 0 ≤ f a := hf a (mem_cons_self a s)
+    have hs₀ : ∀ i ∈ s, 0 ≤ f i := fun i hi ↦ hf i (mem_cons_of_mem hi)
+    calc
+      1 + (f a + ∑ i ∈ s, f i)
+        ≤ 1 + (f a + ∑ i ∈ s, f i) + f a * ∑ i ∈ s, f i :=
+          le_add_of_nonneg_right (mul_nonneg ha₀ (sum_nonneg hs₀))
+      _ = (1 + f a) * (1 + ∑ i ∈ s, f i) := by ring
+      _ ≤ (1 + f a) * ∏ i ∈ s, (1 + f i) :=
+          mul_le_mul_of_nonneg_left (ih hs₀) (add_nonneg zero_le_one ha₀)
+
+/-- **Weierstrass product inequality** (subtractive version): if `0 ≤ f i ≤ 1` for all `i ∈ s`,
+then `1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i)`. -/
+theorem one_sub_sum_le_prod_one_sub [CommRing R] [PartialOrder R] [IsOrderedRing R]
+    {s : Finset ι} {f : ι → R} (hf₀ : ∀ i ∈ s, 0 ≤ f i) (hf₁ : ∀ i ∈ s, f i ≤ 1) :
+    1 - ∑ i ∈ s, f i ≤ ∏ i ∈ s, (1 - f i) := by
+  induction s using Finset.cons_induction with
+  | empty => simp
+  | cons a s ha ih =>
+    rw [sum_cons, prod_cons]
+    have ha₀ : 0 ≤ f a := hf₀ a (mem_cons_self a s)
+    have ha₁ : f a ≤ 1 := hf₁ a (mem_cons_self a s)
+    have hs₀ : ∀ i ∈ s, 0 ≤ f i := fun i hi ↦ hf₀ i (mem_cons_of_mem hi)
+    have hs₁ : ∀ i ∈ s, f i ≤ 1 := fun i hi ↦ hf₁ i (mem_cons_of_mem hi)
+    calc
+      1 - (f a + ∑ i ∈ s, f i)
+        ≤ 1 - (f a + ∑ i ∈ s, f i) + f a * ∑ i ∈ s, f i :=
+          le_add_of_nonneg_right (mul_nonneg ha₀ (sum_nonneg hs₀))
+      _ = (1 - f a) * (1 - ∑ i ∈ s, f i) := by ring
+      _ ≤ (1 - f a) * ∏ i ∈ s, (1 - f i) :=
+          mul_le_mul_of_nonneg_left (ih hs₀ hs₁) (sub_nonneg.mpr ha₁)
+
 end Finset
 
 /-! ## Absolute values -/
